@@ -1,0 +1,25 @@
+name: Render Video
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Install dependencies
+        run: npm ci || npm install
+      - name: Build Motion Canvas
+        run: npx motion-canvas render --out dist/
+      - name: Upload video
+        uses: actions/upload-artifact@v4
+        with:
+          name: final-video
+          path: dist/
